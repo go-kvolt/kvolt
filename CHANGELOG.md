@@ -13,6 +13,10 @@ Minor release with two new middleware helpers for multi-tenant and integration-h
 - **`middleware.RequirePermissionFrom`**: Decides the required permission per request instead of at route setup, for routes where it depends on the request (for example a record type in the path: `records.<type>.read`). `RequireAnyPermissionFrom` and `RequireAllPermissionsFrom` take a resolver that returns several permissions. They fail closed: a resolver that names no permission denies the request (403). An `*httperr.Error` from the resolver is sent as is (for example 404 for an unknown record type); any other error, or a panic, answers 500. New types `PermissionResolver` and `PermissionsResolver`.
 - **`middleware.VerifySignature`**: Checks that a webhook or provider callback really came from the sender, using an HMAC of the raw body with a shared secret, compared in constant time. Optional signed timestamp with a tolerance (default 5 minutes) to block replays. Provider-neutral: header name and prefix, hash (`sha256` by default), hex or base64 encoding, signed payload format, timestamp format, and a custom `Extract` for headers that pack a timestamp and several signatures. Several `Secrets` allow key rotation; `SecretFunc` picks secrets per request. The body is capped (`MaxBodyBytes`, default 1MB, 413 above it) and restored, so handlers can still `Bind`. Failures answer 401 with `signature_missing`, `signature_invalid` or `signature_expired`; `ErrorHandler` and the `ErrSignature*` errors allow custom responses.
 
+### Security
+
+- **Dependencies**: `golang.org/x/net` v0.64.0 (GO-2026-7051, GO-2026-7052) and toolchain Go 1.27.5, which fixes the standard-library advisories GO-2026-7037, GO-2026-7038, GO-2026-7039, GO-2026-7051 and GO-2026-7052 that `govulncheck` reports on Go 1.27.4. Build your app with Go 1.27.5 or later as well.
+
 ### Changed
 
 - **`middleware.RequirePermission` / `RequireAnyPermission` / `RequireAllPermissions`**: Internal refactor so the fixed and per-request helpers share one checking loop. Behaviour is unchanged.
