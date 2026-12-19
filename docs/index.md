@@ -9,7 +9,7 @@ Welcome to the official documentation for KVolt **v2.3** (pre-production release
 -   **[Context API](context.md)**: The heart of every request (`BindJSON`, `Query`).
 
 ## Core Features
--   **[Middleware](middleware.md)**: Logger, Recovery, RequestID, Timeout, JWT / JWTOptional, Rate Limiter, Tenant, RBAC, Idempotency, Audit, Metrics, CORS, Secure, Gzip.
+-   **[Middleware](middleware.md)**: Logger, Recovery, RequestID, Timeout, JWT / JWTOptional, Rate Limiter, Tenant, RBAC, signed callbacks, Idempotency, Audit, Metrics, CORS, Secure, Gzip.
 -   **[OpenTelemetry](otel.md)**: optional `middleware/otel` tracing.
 -   **[Structured Errors](errors.md)**: `pkg/httperr` + automatic JSON mapping.
 -   **[gRPC](grpc.md)**: HTTP + gRPC in one process.

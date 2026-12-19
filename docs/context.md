@@ -60,7 +60,7 @@ with `field` / `rule` details (failed `validate` rule). The same applies to `Bin
 
 ## Raw body (webhooks)
 
-Read bytes for signature checks without breaking later `Bind`/`BindJSON`:
+For HMAC-signed webhooks, `middleware.VerifySignature` does the check for you (see [middleware.md](middleware.md#5i-signed-callbacks-webhooks)). To verify by hand, read the bytes without breaking later `Bind`/`BindJSON`:
 
 ```go
 raw, err := c.RawBody()

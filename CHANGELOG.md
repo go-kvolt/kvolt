@@ -4,6 +4,24 @@ All notable changes to KVolt will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [v2.6.0] - 2026-12-19
+
+Minor release with two new middleware helpers for multi-tenant and integration-heavy apps. No behaviour changes to existing APIs.
+
+### Added
+
+- **`middleware.RequirePermissionFrom`**: Decides the required permission per request instead of at route setup, for routes where it depends on the request (for example a record type in the path: `records.<type>.read`). `RequireAnyPermissionFrom` and `RequireAllPermissionsFrom` take a resolver that returns several permissions. They fail closed: a resolver that names no permission denies the request (403). An `*httperr.Error` from the resolver is sent as is (for example 404 for an unknown record type); any other error, or a panic, answers 500. New types `PermissionResolver` and `PermissionsResolver`.
+- **`middleware.VerifySignature`**: Checks that a webhook or provider callback really came from the sender, using an HMAC of the raw body with a shared secret, compared in constant time. Optional signed timestamp with a tolerance (default 5 minutes) to block replays. Provider-neutral: header name and prefix, hash (`sha256` by default), hex or base64 encoding, signed payload format, timestamp format, and a custom `Extract` for headers that pack a timestamp and several signatures. Several `Secrets` allow key rotation; `SecretFunc` picks secrets per request. The body is capped (`MaxBodyBytes`, default 1MB, 413 above it) and restored, so handlers can still `Bind`. Failures answer 401 with `signature_missing`, `signature_invalid` or `signature_expired`; `ErrorHandler` and the `ErrSignature*` errors allow custom responses.
+
+### Changed
+
+- **`middleware.RequirePermission` / `RequireAnyPermission` / `RequireAllPermissions`**: Internal refactor so the fixed and per-request helpers share one checking loop. Behaviour is unchanged.
+
+### Docs
+
+- **`docs/middleware.md`**: Per-request permissions under RBAC helpers, and a new "Signed callbacks (webhooks)" section.
+- **SECURITY.md**: Supported versions updated to 2.6.x / 2.5.x; hardening notes for webhook signatures and per-request permissions.
+
 ## [v2.5.1] - 2026-11-18
 
 Patch release with no library changes. CI on the v2.5.0 commit failed because `gosec` also scanned the new `scripts/loadtest` test tool (weak random numbers and subprocess launches that are intentional in a load-test harness), which skipped the Linux test job. CI now excludes `scripts/` from `gosec`. The framework code is identical to v2.5.0; use v2.5.1 so the released tag has a green CI run.

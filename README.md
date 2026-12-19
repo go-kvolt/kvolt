@@ -14,7 +14,7 @@
 
 **KVolt** is a Go web framework on `net/http`: a fast radix router, a familiar context API, and production middleware — with optional Redis, Prometheus, and gRPC as separate imports so the core stays lean.
 
-**v2.5.1** · Module: [`github.com/go-kvolt/kvolt/v2`](https://pkg.go.dev/github.com/go-kvolt/kvolt/v2) · Requires **Go 1.27+** · [Changelog](CHANGELOG.md)
+**v2.6.0** · Module: [`github.com/go-kvolt/kvolt/v2`](https://pkg.go.dev/github.com/go-kvolt/kvolt/v2) · Requires **Go 1.27+** · [Changelog](CHANGELOG.md)
 
 ---
 
@@ -47,7 +47,7 @@ func main() {
 ```
 
 ```bash
-go get github.com/go-kvolt/kvolt/v2@v2.5.1
+go get github.com/go-kvolt/kvolt/v2@v2.6.0
 go run .
 # → http://localhost:8080/ping
 ```
@@ -59,13 +59,13 @@ go run .
 **Library**
 
 ```bash
-go get github.com/go-kvolt/kvolt/v2@v2.5.1
+go get github.com/go-kvolt/kvolt/v2@v2.6.0
 ```
 
 **CLI** (scaffold + hot reload)
 
 ```bash
-go install github.com/go-kvolt/kvolt/v2/cmd/kvolt@v2.5.1
+go install github.com/go-kvolt/kvolt/v2/cmd/kvolt@v2.6.0
 kvolt new my-app
 cd my-app && go mod tidy && go run ./cmd/api
 ```
@@ -91,7 +91,7 @@ Compared to Gin/Echo/Fiber: similar routing ergonomics, with more built-ins in-t
 ## Features
 
 - **Router** — params (`/users/:id`), static suffixes after params, wildcards, groups, trailing-slash / 405 helpers
-- **Middleware** — Logger, Recovery, RequestID, Timeout, CORS, Gzip, Limiter, CSRF, Secure, JWT / JWTOptional, Metrics, Tenant, RBAC helpers, Idempotency-Key, Audit
+- **Middleware** — Logger, Recovery, RequestID, Timeout, CORS, Gzip, Limiter, CSRF, Secure, JWT / JWTOptional, Metrics, Tenant, RBAC helpers (fixed or per-request permissions), signed callback (webhook) check, Idempotency-Key, Audit
 - **Optional** — Redis idempotency (`middleware/redisidem`), OpenTelemetry (`middleware/otel`), Prometheus, redislimit, gRPC
 - **APIs** — JSON bind/validate, `httperr`, cookies, SSE, WebSockets, file uploads (`SafeUploadPath` / `FileFrom`)
 - **Docs** — OpenAPI from routes + Scalar UI

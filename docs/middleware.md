@@ -144,6 +144,22 @@ w.Use(middleware.RequireAnyPermission(check, "inv.write", "inv.admin"))
 w.POST("", handler)
 ```
 
+When the permission depends on the request (for example a record type in the path), name it per request with `RequirePermissionFrom`. Group middleware runs after routing, so route parameters are available:
+
+```go
+records := app.Group("/records")
+records.Use(middleware.RequirePermissionFrom(func(c *context.Context) (string, error) {
+    typ := c.Param("type")
+    if !knownRecordType(typ) {
+        return "", httperr.New(404, "unknown_record_type", "no such record type")
+    }
+    return "records." + typ + ".read", nil
+}, check))
+records.GET("/:type", listRecords)
+```
+
+`RequireAnyPermissionFrom` and `RequireAllPermissionsFrom` take a resolver that returns several permissions. A resolver that returns no permission denies the request (403), an `*httperr.Error` from it is sent as is, and any other error answers 500. The fixed-permission helpers above are unchanged.
+
 ### 5f. Idempotency-Key
 Replays prior responses for `Idempotency-Key` on POST/PUT/PATCH (memory store included; Redis for multi-instance):
 
@@ -179,6 +195,44 @@ app.Use(middleware.CSRF())
 
 Safe methods set a `csrf_token` cookie when missing. Mutating methods require header `X-CSRF-Token` to match.
 The cookie `Secure` flag is set automatically on HTTPS (TLS or trusted `X-Forwarded-Proto`); use `InsecureCookie` for plain local HTTP.
+
+### 5i. Signed callbacks (webhooks)
+Checks that a webhook or callback really came from the sender, using an HMAC of the raw body with a shared secret. Signatures are compared in constant time, and the body is restored so handlers can still `Bind`:
+
+```go
+hooks := app.Group("/hooks/payments")
+hooks.Use(middleware.VerifySignature(middleware.SignatureConfig{
+    Secrets:         [][]byte{[]byte(os.Getenv("PAYMENTS_WEBHOOK_SECRET"))},
+    Header:          "X-Payments-Signature", // default X-Signature
+    Prefix:          "sha256=",              // optional, removed before decoding
+    TimestampHeader: "X-Payments-Timestamp", // optional, blocks replays
+}))
+hooks.POST("", handlePayment)
+```
+
+Defaults: HMAC-SHA256, hex signature, no timestamp, body up to 1MB (`MaxBodyBytes`, 413 above it). With a timestamp, the signed bytes are `timestamp + "." + body` and the timestamp (Unix seconds or milliseconds) must be within `Tolerance` (default 5 minutes) of now. Several `Secrets` let you rotate keys; `SecretFunc` picks secrets per request (per tenant or provider).
+
+Providers differ, so every part is configurable: `Hash` (e.g. `sha1.New`, `sha512.New`), `Encoding` (`SignatureHex`, `SignatureBase64`, `SignatureBase64URL`), `Payload` for another signed format, `ParseTimestamp` for another time format, and `Extract` for providers that pack the timestamp and one or more signatures into one header:
+
+```go
+// Header like "t=1800000000,v1=<hex>,v1=<hex>"
+Extract: func(c *context.Context) (string, []string, error) {
+    ts, sigs := "", []string(nil)
+    for _, part := range strings.Split(c.GetHeader("X-Provider-Signature"), ",") {
+        k, v, _ := strings.Cut(part, "=")
+        switch k {
+        case "t":
+            ts = v
+        case "v1":
+            sigs = append(sigs, v)
+        }
+    }
+    return ts, sigs, nil
+},
+RequireTimestamp: true,
+```
+
+Failures answer 401 with `signature_missing`, `signature_invalid` or `signature_expired`. `ErrorHandler` receives an error that matches `ErrSignatureMissing`, `ErrSignatureInvalid`, `ErrSignatureExpired`, `ErrSignatureBodyTooLarge` or `ErrSignatureSecret` with `errors.Is`. Webhook routes usually also need to skip CSRF (`CSRFConfig.SkipPaths`).
 
 ### 6. Secure Headers
 Protects your application from common web vulnerabilities by setting standard HTTP headers (HSTS, X-Frame-Options, CSP, etc.).
