@@ -20,6 +20,7 @@ Minor release with two new middleware helpers for multi-tenant and integration-h
 ### Changed
 
 - **`middleware.RequirePermission` / `RequireAnyPermission` / `RequireAllPermissions`**: Internal refactor so the fixed and per-request helpers share one checking loop. Behaviour is unchanged.
+- **Dependencies**: `sonic` v1.16.0, `golang-jwt/jwt/v5` v5.4.0, `go-redis/v9` v9.24.1, `grpc` v1.86.0, OpenTelemetry v1.48.0, and `miniredis/v2` v2.41.0 (tests only).
 
 ### Docs
 
