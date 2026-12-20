@@ -20,7 +20,9 @@ Minor release with two new middleware helpers for multi-tenant and integration-h
 ### Changed
 
 - **`middleware.RequirePermission` / `RequireAnyPermission` / `RequireAllPermissions`**: Internal refactor so the fixed and per-request helpers share one checking loop. Behaviour is unchanged.
-- **Dependencies**: `sonic` v1.16.0, `golang-jwt/jwt/v5` v5.4.0, `go-redis/v9` v9.24.1, `grpc` v1.86.0, OpenTelemetry v1.48.0, and `miniredis/v2` v2.41.0 (tests only).
+- **Dependencies**: `sonic` v1.16.0, `golang-jwt/jwt/v5` v5.4.0, `go-redis/v9` v9.24.1, `grpc` v1.86.0, OpenTelemetry v1.48.0, `miniredis/v2` v2.41.0 (tests only), `fsnotify` v1.10.1 and `validator/v10` v10.30.6.
+- **CI**: `actions/checkout` v7, `actions/setup-go` v7 and `golangci-lint-action` v9 (the older versions ran on Node 20, which GitHub is retiring).
+- **`middleware.CSRF`**: The token check now compares the two tokens on its length-mismatch path too, instead of a token with itself. Results are unchanged; this only keeps both paths doing the same work.
 
 ### Docs
 
